@@ -63,6 +63,7 @@
           "enableBackgroundPlayback": true
         }
       ],
+      "expo-notifications",
       "expo-asset"
     ],
     "experiments": {

@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 
 import ThemeContext from "@/contexts/ThemeContext";
-import type { ColorSet, TypographyTokens } from "@/theme/types";
+import type { ColorSet } from "@/theme/types";
 import LogSheet, { LogPayload } from "../common/logSheet/SleepLogSheet";
 import { setHM } from "@/features/check-in/utils/sleepLog";
 import {
@@ -27,7 +27,6 @@ type Props = {
 export default function SleepPerformanceCard({
   asleepMinutes,
   goalMinutes,
-  ratingLabel,
   onSleepSessionStart,
   onSleepSessionInvalid,
   onSleepSessionComplete,
@@ -43,14 +42,6 @@ export default function SleepPerformanceCard({
     if (!goalMinutes) return 0;
     return clamp(asleepMinutes / goalMinutes, 0, 1);
   }, [asleepMinutes, goalMinutes]);
-
-  const centerLabel =
-    ratingLabel ??
-    (progress >= 0.92
-      ? "Aligned recovery"
-      : progress >= 0.75
-      ? "Recovery in progress"
-      : "Deep recovery in progress");
 
   const ringSize = 184;
   const strokeWidth = 15;
@@ -148,7 +139,6 @@ export default function SleepPerformanceCard({
             <Text style={styles.centerPrimary}>{formatHours(asleepMinutes)}</Text>
             <Text style={styles.centerSecondary}> / {formatGoalHours(goalMinutes)}</Text>
           </Text>
-          <Text style={styles.centerLabel}>{centerLabel}</Text>
         </View>
       </View>
 
@@ -314,14 +304,6 @@ const styling = (theme: ColorSet, svaTypography: any) =>
       ...svaTypography.textStyle.title,
       color: theme.textSecondary,
       fontWeight: "700",
-    },
-    centerLabel: {
-      ...svaTypography.textStyle.authTinyLabel,
-      marginTop: 6,
-      color: theme.textSecondary,
-      fontWeight: "800",
-      letterSpacing: 1.5,
-      textTransform: "uppercase",
     },
     metricRow: {
       flexDirection: "row",
