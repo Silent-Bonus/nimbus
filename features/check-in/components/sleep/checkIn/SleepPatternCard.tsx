@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { BarChart } from "react-native-gifted-charts";
 
 import ThemeContext from "@/contexts/ThemeContext";
-import type { ColorSet, Spacing, TypographyTokens } from "@/theme/types";
+import type { ColorSet, Spacing } from "@/theme/types";
 import {
   getSleepStatusColor,
   type SleepPoint,
@@ -141,10 +141,14 @@ export const SleepPatternCard = ({ data }: SleepPatternCardProps) => {
         noOfSections={4}
         maxValue={12}
         isAnimated
+        xAxisLabelsHeight={28}
+        xAxisTextNumberOfLines={1}
+        labelsDistanceFromXaxis={6}
         xAxisLabelTextStyle={{
           ...svaTypography.textStyle.caption,
           color: theme.textSecondary,
-          marginTop: 8,
+          marginTop: 4,
+          textAlign: "center",
         }}
         yAxisTextStyle={{ color: "transparent" }}
       />

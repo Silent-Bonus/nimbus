@@ -7,13 +7,17 @@ import React, {
   useState,
 } from "react";
 import {
+  AppState,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  Vibration,
   View,
 } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Notifications from "expo-notifications";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
 
@@ -35,6 +39,22 @@ import type {
   Spacing,
   TypographyTokens,
 } from "@/theme/types";
+import {
+  getElapsedSeconds,
+  isTimerComplete,
+  type AnchoredMeditationTimerState,
+} from "@/features/check-in/utils/anchoredMeditationTimer";
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+    shouldShowBanner: true,
+    shouldShowList: true,
+  }),
+});
+
+const TIMER_STORAGE_PREFIX = "nimbus:anchored-meditation:";
 
 const getDisplayFont = (svaTypography: any) =>
   svaTypography?.textStyle.authTitle?.fontFamily ??
@@ -173,9 +193,14 @@ export const MeditationAnchorScreen = () => {
 
   const scrollRef = useRef<ScrollView>(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [timerState, setTimerState] = useState<AnchoredMeditationTimerState | null>(null);
 
   const goalMinutes = useMemo(() => parseGoalMinutes(goal), [goal]);
   const anchoredAtDate = useMemo(() => parseAnchorAt(anchorAt), [anchorAt]);
+  const timerStorageKey = useMemo(
+    () => `${TIMER_STORAGE_PREFIX}${String(anchorAt ?? "default")}:${goalMinutes}`,
+    [anchorAt, goalMinutes]
+  );
 
   useEffect(() => {
     navigation.setOptions({
@@ -183,17 +208,132 @@ export const MeditationAnchorScreen = () => {
     });
   }, [navigation]);
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setElapsedSeconds((value) => Math.min(goalMinutes * 60, value + 1));
-    }, 1000);
+  const playCompletionFeedback = useCallback(() => {
+    Vibration.vibrate([0, 450, 150, 450]);
+  }, []);
 
-    return () => clearInterval(interval);
-  }, [goalMinutes]);
+  const markComplete = useCallback(
+    (state: AnchoredMeditationTimerState) => {
+      if (state.completed) return;
+
+      const completedState = { ...state, completed: true };
+      setTimerState(completedState);
+      setElapsedSeconds(goalMinutes * 60);
+      void AsyncStorage.setItem(timerStorageKey, JSON.stringify(completedState));
+      playCompletionFeedback();
+    },
+    [goalMinutes, playCompletionFeedback, timerStorageKey]
+  );
+
+  useEffect(() => {
+    let mounted = true;
+
+    const loadTimer = async () => {
+      const stored = await AsyncStorage.getItem(timerStorageKey);
+      let parsed: AnchoredMeditationTimerState | null = null;
+      try {
+        parsed = stored
+          ? (JSON.parse(stored) as AnchoredMeditationTimerState)
+          : null;
+      } catch {
+        // Ignore an invalid cached session and start a fresh timer below.
+      }
+      const startedAt = parsed?.startedAt ?? anchoredAtDate?.getTime() ?? Date.now();
+      const nextState = parsed ?? {
+        startedAt,
+        endAt: startedAt + goalMinutes * 60 * 1000,
+        completed: false,
+      };
+
+      if (!mounted) return;
+      setTimerState(nextState);
+      setElapsedSeconds(getElapsedSeconds(nextState));
+      if (isTimerComplete(nextState) && !nextState.completed) {
+        markComplete(nextState);
+      }
+    };
+
+    void loadTimer();
+    return () => {
+      mounted = false;
+    };
+  }, [anchoredAtDate, goalMinutes, markComplete, timerStorageKey]);
+
+  useEffect(() => {
+    if (!timerState || timerState.completed) return undefined;
+
+    const reconcile = () => {
+      const elapsed = getElapsedSeconds(timerState);
+      setElapsedSeconds(elapsed);
+      if (isTimerComplete(timerState)) markComplete(timerState);
+    };
+
+    reconcile();
+    const interval = setInterval(reconcile, 500);
+    const subscription = AppState.addEventListener("change", reconcile);
+    return () => {
+      clearInterval(interval);
+      subscription.remove();
+    };
+  }, [markComplete, timerState]);
+
+  useEffect(() => {
+    if (!timerState || timerState.completed || timerState.completionNotificationId) {
+      return;
+    }
+
+    const scheduleCompletionNotification = async () => {
+      const permissions = await Notifications.getPermissionsAsync();
+      const granted = permissions.granted ||
+        (await Notifications.requestPermissionsAsync()).granted;
+      if (!granted) return;
+
+      if (Platform.OS === "android") {
+        await Notifications.setNotificationChannelAsync("meditation-complete", {
+          name: "Meditation completion",
+          importance: Notifications.AndroidImportance.MAX,
+          sound: "default",
+          vibrationPattern: [0, 450, 150, 450],
+          lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+        });
+      }
+
+      const notificationId = await Notifications.scheduleNotificationAsync({
+        content: {
+          title: "Meditation complete",
+          body: "Your anchored meditation is finished.",
+          sound: "default",
+          ...(Platform.OS === "android" ? { channelId: "meditation-complete" } : {}),
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date: new Date(timerState.endAt),
+        },
+      });
+      const nextState = { ...timerState, completionNotificationId: notificationId };
+      setTimerState(nextState);
+      await AsyncStorage.setItem(timerStorageKey, JSON.stringify(nextState));
+    };
+
+    void scheduleCompletionNotification();
+  }, [timerState, timerStorageKey]);
 
   const refreshAnchor = useCallback(() => {
+    const startedAt = Date.now();
+    const nextState = {
+      startedAt,
+      endAt: startedAt + goalMinutes * 60 * 1000,
+      completed: false,
+    };
+    if (timerState?.completionNotificationId) {
+      void Notifications.cancelScheduledNotificationAsync(
+        timerState.completionNotificationId
+      );
+    }
+    setTimerState(nextState);
     setElapsedSeconds(0);
-  }, []);
+    void AsyncStorage.setItem(timerStorageKey, JSON.stringify(nextState));
+  }, [goalMinutes, timerState, timerStorageKey]);
 
   const handleLeaveMeditation = useCallback(() => {
     navigation.goBack();
