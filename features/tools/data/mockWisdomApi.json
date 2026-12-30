@@ -1,0 +1,80 @@
+{
+  "categories": {
+    "success": true,
+    "message": "Wisdom card categories retrieved successfully.",
+    "data": [
+      { "id": 1, "title": "Food Fundamentals", "slug": "food-fundamentals", "description": "Simple ways to understand food groups and build balanced meals.", "cover_image": null, "sort_order": 1 },
+      { "id": 2, "title": "Know Your Vegetables", "slug": "vegetable-guide", "description": "Explore leafy greens, other vegetables and starchy vegetables.", "cover_image": null, "sort_order": 2 },
+      { "id": 3, "title": "Eating Out", "slug": "eating-out", "description": "Practical ideas for restaurant meals and social occasions.", "cover_image": null, "sort_order": 3 },
+      { "id": 4, "title": "Everyday Food Habits", "slug": "everyday-habits", "description": "Small, flexible habits for day-to-day eating.", "cover_image": null, "sort_order": 4 },
+      { "id": 5, "title": "Travel and Celebrations", "slug": "travel-and-celebrations", "description": "Food planning ideas for travel, events and changing routines.", "cover_image": null, "sort_order": 5 }
+    ]
+  },
+  "cards": {
+    "success": true,
+    "message": "Results retrieved successfully.",
+    "data": [
+      {
+        "id": 4, "title": "Leafy greens to try", "slug": "leafy-greens-to-try", "category": "vegetable-guide", "card_type": "food_guide", "front_text": "Add variety with leafy greens you enjoy.",
+        "back_content": { "sections": [{ "title": "Examples", "items": ["Spinach", "Methi leaves", "Amaranth leaves", "Lettuce", "Coriander", "Curry leaves", "Watercress"] }], "tip": "Fresh, frozen and cooked options can all add variety to meals." },
+        "cover_image": null, "tags": ["vegetables", "leafy-greens"], "dietary_preferences": [], "dosha_alignment": [], "reading_time_seconds": 20, "source": "", "published_at": "2026-12-30T09:00:00Z", "is_saved": false
+      },
+      {
+        "id": 2, "title": "Build a balanced meal", "slug": "build-a-balanced-meal", "category": "food-fundamentals", "card_type": "checklist", "front_text": "What can make a meal feel satisfying and varied?",
+        "back_content": { "points": ["Include a protein-rich food.", "Add vegetables or fruit for colour and variety.", "Choose a grain, starchy vegetable or other energy source.", "Adjust portions to your appetite and needs."] },
+        "cover_image": null, "tags": ["balanced-meal", "macronutrients"], "dietary_preferences": [], "dosha_alignment": [], "reading_time_seconds": 20, "source": "", "published_at": "2026-12-30T09:00:00Z", "is_saved": true
+      },
+      {
+        "id": 3, "title": "Eating out tonight?", "slug": "eating-out-tonight", "category": "eating-out", "card_type": "checklist", "front_text": "A few ideas for choosing a meal you’ll enjoy.",
+        "back_content": { "sections": [{ "title": "A quick check-in", "items": ["What sounds good right now?", "Would a side or swap make it more satisfying?", "Can I eat at a pace that feels comfortable?"] }], "tip": "Choose what sounds satisfying. A little balance goes a long way." },
+        "cover_image": null, "tags": ["restaurant", "flexibility"], "dietary_preferences": [], "dosha_alignment": [], "reading_time_seconds": 20, "source": "", "published_at": "2026-12-30T09:00:00Z", "is_saved": false
+      },
+      {
+        "id": 5, "title": "Vegetable groups", "slug": "vegetable-groups", "category": "vegetable-guide", "card_type": "food_guide", "front_text": "Different colours and types bring different goodness.",
+        "back_content": { "sections": [{ "title": "Leafy greens", "items": ["Spinach", "Methi", "Lettuce"] }, { "title": "Other vegetables", "items": ["Tomato", "Pumpkin", "Beans"] }, { "title": "Starchy vegetables", "items": ["Potato", "Corn", "Yam"] }], "tip": "Variety over time matters more than making every plate perfect." },
+        "cover_image": null, "tags": ["vegetables", "food-groups"], "dietary_preferences": [], "dosha_alignment": [], "reading_time_seconds": 20, "source": "", "published_at": "2026-12-30T09:00:00Z", "is_saved": false
+      },
+      {
+        "id": 6, "title": "Travel food tips", "slug": "travel-food-tips", "category": "travel-and-celebrations", "card_type": "checklist", "front_text": "Keep familiar, satisfying options within reach.",
+        "back_content": { "points": ["Pack a snack that travels well, if you can.", "Keep water handy and sip when you’re thirsty.", "Choose a meal stop that works for your timing.", "Enjoy local foods without needing to make the trip perfect."] },
+        "cover_image": null, "tags": ["travel", "planning"], "dietary_preferences": [], "dosha_alignment": [], "reading_time_seconds": 25, "source": "", "published_at": "2026-12-30T09:00:00Z", "is_saved": false
+      },
+      {
+        "id": 7, "title": "Everyday flexibility", "slug": "everyday-flexibility", "category": "everyday-habits", "card_type": "food_guide", "front_text": "Small, steady habits can leave room for real life.",
+        "back_content": { "sections": [{ "title": "Keep it kind and practical", "items": ["Choose one small thing that fits your day.", "Let one busy day be one busy day.", "Return to your routine when it works for you."] }] },
+        "cover_image": null, "tags": ["habits", "flexibility"], "dietary_preferences": [], "dosha_alignment": [], "reading_time_seconds": 20, "source": "", "published_at": "2026-12-30T09:00:00Z", "is_saved": false
+      },
+      {
+        "id": 8, "title": "Fresh or frozen?", "slug": "fresh-or-frozen", "category": "vegetable-guide", "card_type": "myth_or_fact", "front_text": "Frozen vegetables are always less nutritious.",
+        "back_content": { "statement": "Frozen vegetables are always less nutritious.", "explanation": "Not necessarily. Frozen vegetables can be a convenient option and may retain many nutrients. Choose the form that fits your budget, kitchen and meals.", "tip": "Convenience counts. Rinsed, chopped, canned or frozen options can all help." },
+        "cover_image": null, "tags": ["vegetables", "myth"], "dietary_preferences": [], "dosha_alignment": [], "reading_time_seconds": 15, "source": "", "published_at": "2026-12-30T09:00:00Z", "is_saved": false
+      },
+      {
+        "id": 9, "title": "Protein, your way", "slug": "protein-your-way", "category": "food-fundamentals", "card_type": "food_guide", "front_text": "There are many familiar ways to include protein.",
+        "back_content": { "sections": [{ "title": "Mix and match", "items": ["Plant options include lentils, beans, chickpeas, soy and nuts.", "Other options include dairy, eggs, fish, poultry or meat.", "Pair with foods you already like."] }] },
+        "cover_image": null, "tags": ["protein", "food-groups"], "dietary_preferences": [], "dosha_alignment": [], "reading_time_seconds": 25, "source": "", "published_at": "2026-12-30T09:00:00Z", "is_saved": false
+      }
+    ],
+    "pagination": { "count": 8, "next": null, "previous": null, "page": 1, "page_size": 100, "total_pages": 1, "results_count": 8 }
+  },
+  "dailyCard": {
+    "id": 4, "title": "Leafy greens to try", "slug": "leafy-greens-to-try", "category": "vegetable-guide", "card_type": "food_guide", "front_text": "Add variety with leafy greens you enjoy.",
+    "back_content": { "sections": [{ "title": "Examples", "items": ["Spinach", "Methi leaves", "Amaranth leaves"] }], "tip": "Fresh, frozen and cooked options can all add variety to meals." },
+    "cover_image": null, "tags": ["vegetables", "leafy-greens"], "dietary_preferences": [], "dosha_alignment": [], "reading_time_seconds": 20, "source": "", "published_at": "2026-12-30T09:00:00Z", "is_saved": false
+  },
+  "savedCards": {
+    "success": true,
+    "message": "Results retrieved successfully.",
+    "data": [
+      {
+        "id": 2, "title": "Build a balanced meal", "slug": "build-a-balanced-meal", "category": "food-fundamentals", "card_type": "checklist", "front_text": "What can make a meal feel satisfying and varied?",
+        "back_content": { "points": ["Include a protein-rich food.", "Add vegetables or fruit for colour and variety.", "Choose a grain, starchy vegetable or other energy source.", "Adjust portions to your appetite and needs."] },
+        "cover_image": null, "tags": ["balanced-meal", "macronutrients"], "dietary_preferences": [], "dosha_alignment": [], "reading_time_seconds": 20, "source": "", "published_at": "2026-12-30T09:00:00Z", "is_saved": true
+      }
+    ],
+    "pagination": { "count": 1, "next": null, "previous": null, "page": 1, "page_size": 100, "total_pages": 1, "results_count": 1 }
+  },
+  "saveCardResponse": { "is_saved": true },
+  "unsaveCardResponse": { "is_saved": false },
+  "viewResponse": { "viewed": true }
+}

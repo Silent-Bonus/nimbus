@@ -76,6 +76,17 @@ export const API_ENDPOINTS = {
     `${BASE_URL}/api/v1/newsletter/${slug}/reviews/`,
   getNewsletterDetails: (slug: number | string) =>
     `${BASE_URL}/api/v1/newsletter/${slug}/`,
+  getWisdomCardCategories: `${BASE_URL}/api/v1/wisdom-cards/categories/`,
+  getWisdomCardCategory: (slug: string) =>
+    `${BASE_URL}/api/v1/wisdom-cards/categories/${slug}/`,
+  getWisdomCards: `${BASE_URL}/api/v1/wisdom-cards/`,
+  getWisdomCard: (slug: string) => `${BASE_URL}/api/v1/wisdom-cards/${slug}/`,
+  getDailyWisdomCard: `${BASE_URL}/api/v1/wisdom-cards/daily/`,
+  getSavedWisdomCards: `${BASE_URL}/api/v1/wisdom-cards/saved/`,
+  saveWisdomCard: (slug: string) =>
+    `${BASE_URL}/api/v1/wisdom-cards/${slug}/save/`,
+  recordWisdomCardView: (slug: string) =>
+    `${BASE_URL}/api/v1/wisdom-cards/${slug}/view/`,
   getRecipeList: `${BASE_URL}/api/v1/recipes/`,
   getRecipeCategories: `${BASE_URL}/api/v1/recipes/categories/`,
   getRecipeFavorites: `${BASE_URL}/api/v1/recipes/favorites/`,

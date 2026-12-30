@@ -22,6 +22,7 @@ import type { ColorSet, Spacing } from "@/theme/types";
 import RecipeHighlightsRail from "@/features/tools/components/RecipeHighlightsRail";
 import ProtocolHighlightsRail from "@/features/tools/components/ProtocolHighlightsRail";
 import ArticleHighlightsRail from "@/features/tools/components/ArticleHighlightsRail";
+import { WisdomTodayCard } from "@/features/tools/components/WisdomCards";
 
 type ToolFonts = {
   serif: string;
@@ -44,7 +45,11 @@ export default function ToolsLandingScreen() {
         SVATypography.fontFamily.mono,
       action: svaTypography.textStyle.button.fontFamily ?? SVATypography.fontFamily.bodyStrong,
     }),
-    [svaTypography.textStyle.button.fontFamily]
+    [
+      svaTypography.textStyle.authMonoLabel.fontFamily,
+      svaTypography.textStyle.authTitle.fontFamily,
+      svaTypography.textStyle.button.fontFamily,
+    ]
   );
 
   const styles = useMemo(
@@ -72,6 +77,24 @@ export default function ToolsLandingScreen() {
           ]}
         >
           <View style={styles.sectionStack}>
+            <View style={styles.wisdomSection}>
+              <View style={styles.wisdomHeading}>
+                <View>
+                  <Text style={styles.sectionEyebrow}>A SMALL MOMENT OF CLARITY</Text>
+                  <Text style={styles.sectionTitle}>Wisdom for today</Text>
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Browse Wisdom cards"
+                  onPress={() => router.push(ROUTES.AUTH.TOOLS_WISDOM as never)}
+                  style={styles.libraryLink}
+                >
+                  <Text style={styles.libraryLinkText}>Explore</Text>
+                  <Ionicons name="arrow-forward" size={15} color={theme.accent} />
+                </Pressable>
+              </View>
+              <WisdomTodayCard />
+            </View>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Open Scribble"
@@ -139,6 +162,41 @@ const makeStyles = (
     },
     sectionStack: {
       gap: spacing.md,
+    },
+    wisdomSection: {
+      gap: spacing.sm,
+      marginBottom: spacing.xs,
+    },
+    wisdomHeading: {
+      flexDirection: "row",
+      alignItems: "flex-end",
+      justifyContent: "space-between",
+      paddingHorizontal: spacing.xs,
+    },
+    sectionEyebrow: {
+      fontFamily: fonts.mono,
+      fontSize: 8,
+      lineHeight: 12,
+      letterSpacing: 1.2,
+      color: theme.textSecondary,
+      marginBottom: 2,
+    },
+    sectionTitle: {
+      fontFamily: fonts.serif,
+      fontSize: 23,
+      lineHeight: 26,
+      color: theme.textPrimary,
+    },
+    libraryLink: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 5,
+      paddingVertical: spacing.xs,
+    },
+    libraryLinkText: {
+      fontFamily: fonts.action,
+      fontSize: 11,
+      color: theme.accent,
     },
     scribbleCard: {
       position: "relative",
