@@ -52,6 +52,9 @@ export const ROUTES = {
     TOOLS_RECIPE: "/(auth)/tools/recipe",
     TOOLS_RECIPE_DETAIL: "/(auth)/tools/recipeDetail",
     TOOLS_ARTICLE_DETAIL: "/(auth)/tools/articleDetail",
+    TOOLS_WISDOM: "/(auth)/tools/wisdom",
+    TOOLS_WISDOM_DETAIL: "/(auth)/tools/wisdom/[wisdomId]",
+    TOOLS_WISDOM_SAVED: "/(auth)/tools/wisdom-saved",
 
     // Self Care
     SELF_CARE_SLEEP: "/(auth)/self-care/sleep",
