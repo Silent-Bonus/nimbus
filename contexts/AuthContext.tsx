@@ -65,7 +65,7 @@ function isAuthEndpoint(url?: string) {
   return AUTH_ENDPOINTS.some((endpoint) => url.startsWith(endpoint));
 }
 
-async function getLoginDeviceMetadata() {
+async function getAuthDeviceMetadata() {
   let deviceId: string | null =
     Platform.OS === "ios"
       ? await Application.getIosIdForVendorAsync()
@@ -436,6 +436,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
         phone_number: `${normalizedCountryCode}${cleanedMobile}`,
         full_name: fullName,
         password,
+        ...(await getAuthDeviceMetadata()),
       };
       const result = await signup(request);
       const { success, data } = result || {};
@@ -479,7 +480,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
 
       const result = await login({
         ...request,
-        ...(await getLoginDeviceMetadata()),
+        ...(await getAuthDeviceMetadata()),
       });
       const { success, message, data } = result;
 

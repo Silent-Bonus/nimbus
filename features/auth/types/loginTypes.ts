@@ -41,6 +41,10 @@ export interface LogoutResponse {
 export interface SignupRequest {
   username: string;
   full_name: string;
+  device_id: string;
+  device_name: string;
+  platform: string;
+  app_version: string;
   email?: string;
   password?: string;
   phone_number?: string;
