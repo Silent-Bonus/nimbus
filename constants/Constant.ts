@@ -11,6 +11,7 @@ export const StoreKey = {
   TUTORIAL_PENDING_KEY: "tutorial-pending-v1",
   DOSHA_ASSESSMENT_RESULT_KEY: "dosha-assessment-result-v1",
   DEVICE_ID_KEY: "device-id-v1",
+  DEVICE_INSTALL_MARKER_KEY: "device-install-marker-v1",
   THEME_KEY: "theme",
 } as const;
 

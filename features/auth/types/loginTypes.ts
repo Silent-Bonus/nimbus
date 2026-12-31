@@ -16,9 +16,9 @@ export interface LoginRequest {
   identifier: string;
   password: string;
   device_id: string;
-  device_name: string;
-  platform: string;
-  app_version: string;
+  device_name?: string;
+  platform?: "ios" | "android";
+  app_version?: string;
 }
 
 export interface LoginResponse {
@@ -38,13 +38,21 @@ export interface LogoutResponse {
   data: LogoutData;
 }
 
-export interface SignupRequest {
+interface SignupRequestBase {
   username: string;
   full_name: string;
-  email?: string;
-  password?: string;
-  phone_number?: string;
+  password: string;
+  device_id: string;
+  device_name?: string;
+  platform?: "ios" | "android";
+  app_version?: string;
 }
+
+export type SignupRequest = SignupRequestBase &
+  (
+    | { email: string; phone_number?: string }
+    | { email?: string; phone_number: string }
+  );
 
 export interface GetOtpRequest {
   recipient: string;

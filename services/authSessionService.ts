@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
+import * as Crypto from "expo-crypto";
 import * as SecureStore from "expo-secure-store";
 
 import { StoreKey } from "@/constants/Constant";
@@ -14,6 +15,38 @@ export const AUTH_SESSION_TEST_TIMEOUT_MS = 15 * 60 * 1000;
 export const AUTH_REFRESH_REQUEST_TIMEOUT_MS = 10_000;
 
 const TEST_MODE_KEY = StoreKey.AUTH_SESSION_TEST_MODE_KEY;
+const DEVICE_INSTALL_MARKER = StoreKey.DEVICE_INSTALL_MARKER_KEY;
+
+let installationDeviceIdPromise: Promise<string> | null = null;
+
+/** Return one app-generated ID per install, rotating it after app data is reset. */
+export async function getInstallationDeviceId(): Promise<string> {
+  if (!installationDeviceIdPromise) {
+    installationDeviceIdPromise = (async () => {
+      const installMarker = await AsyncStorage.getItem(DEVICE_INSTALL_MARKER);
+      let deviceId = await SecureStore.getItemAsync(StoreKey.DEVICE_ID_KEY);
+
+      // AsyncStorage is removed on uninstall. On iOS, SecureStore's Keychain
+      // value can remain, so a missing marker means the secure ID belongs to a
+      // previous installation and must be replaced.
+      if (!installMarker || !deviceId) {
+        deviceId = Crypto.randomUUID();
+        await SecureStore.setItemAsync(StoreKey.DEVICE_ID_KEY, deviceId);
+      }
+
+      if (!installMarker) {
+        await AsyncStorage.setItem(DEVICE_INSTALL_MARKER, "installed");
+      }
+
+      return deviceId;
+    })().catch((error) => {
+      installationDeviceIdPromise = null;
+      throw error;
+    });
+  }
+
+  return installationDeviceIdPromise;
+}
 
 async function clearAuthStorage(clearOnboarding = false) {
   delete axios.defaults.headers.common["Authorization"];
