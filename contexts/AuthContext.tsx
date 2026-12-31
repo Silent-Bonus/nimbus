@@ -37,6 +37,7 @@ import {
   clearAuthAndOnboarding as clearStoredAuthAndOnboarding,
   getAuthSessionTestModeEnabled,
   getFreshAuthTokenOrClearSession,
+  getInstallationDeviceId,
   setAuthSessionTestModeEnabled,
   touchAuthSessionActivity,
   refreshAccessTokenOrClearSession,
@@ -65,27 +66,16 @@ function isAuthEndpoint(url?: string) {
   return AUTH_ENDPOINTS.some((endpoint) => url.startsWith(endpoint));
 }
 
-async function getAuthDeviceMetadata() {
-  let deviceId: string | null =
-    Platform.OS === "ios"
-      ? await Application.getIosIdForVendorAsync()
-      : Platform.OS === "android"
-        ? Application.getAndroidId()
-        : null;
-
-  if (!deviceId) {
-    deviceId = await SecureStore.getItemAsync(StoreKey.DEVICE_ID_KEY);
-  }
-
-  if (!deviceId) {
-    deviceId = `${Platform.OS}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    await SecureStore.setItemAsync(StoreKey.DEVICE_ID_KEY, deviceId);
-  }
+async function getLoginDeviceMetadata() {
+  const platform =
+    Platform.OS === "ios" || Platform.OS === "android"
+      ? Platform.OS
+      : undefined;
 
   return {
-    device_id: deviceId,
+    device_id: await getInstallationDeviceId(),
     device_name: Device.modelName ?? Device.deviceName ?? `${Platform.OS} device`,
-    platform: Platform.OS,
+    ...(platform ? { platform } : {}),
     app_version: Application.nativeApplicationVersion ?? "1.0.0",
   };
 }
@@ -422,21 +412,59 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     countryCode: string,
     mobile: string,
     email?: string,
-    password?: string
+    password: string
   ) => {
     try {
+      const normalizedUsername = username.trim();
+      const normalizedFullName = fullName.trim();
+      const normalizedEmail = email?.trim() || undefined;
       const cleanedMobile = mobile.trim();
-      const normalizedCountryCode = countryCode.trim().startsWith("+")
-        ? countryCode.trim()
-        : `+${countryCode.trim()}`;
+      const trimmedCountryCode = countryCode.trim();
+
+      if (!normalizedUsername || !normalizedFullName) {
+        return {
+          success: false,
+          message: "Username and full name are required.",
+        };
+      }
+      if (password.length < 8 || password.length > 128) {
+        return {
+          success: false,
+          message: "Password must be between 8 and 128 characters.",
+        };
+      }
+      if (!normalizedEmail && !cleanedMobile) {
+        return {
+          success: false,
+          message: "A verified email address or phone number is required.",
+        };
+      }
+      if (cleanedMobile && !trimmedCountryCode) {
+        return {
+          success: false,
+          message: "A country code is required for the phone number.",
+        };
+      }
+
+      const normalizedCountryCode = trimmedCountryCode.startsWith("+")
+        ? trimmedCountryCode
+        : `+${trimmedCountryCode}`;
+
+      const contact = normalizedEmail
+        ? {
+            email: normalizedEmail,
+            ...(cleanedMobile
+              ? { phone_number: `${normalizedCountryCode}${cleanedMobile}` }
+              : {}),
+          }
+        : { phone_number: `${normalizedCountryCode}${cleanedMobile}` };
 
       const request = {
-        username: username,
-        email,
-        phone_number: `${normalizedCountryCode}${cleanedMobile}`,
-        full_name: fullName,
+        username: normalizedUsername,
+        full_name: normalizedFullName,
         password,
-        ...(await getAuthDeviceMetadata()),
+        ...contact,
+        ...(await getLoginDeviceMetadata()),
       };
       const result = await signup(request);
       const { success, data } = result || {};
@@ -480,7 +508,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
 
       const result = await login({
         ...request,
-        ...(await getAuthDeviceMetadata()),
+        ...(await getLoginDeviceMetadata()),
       });
       const { success, message, data } = result;
 
